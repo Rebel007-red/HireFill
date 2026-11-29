@@ -38,6 +38,60 @@ const steps = [
   "Document Uploads",
 ];
 
+const initialFormData = {
+  recruiterName: "",
+  interviewDate: "",
+  fullName: "",
+  dateOfBirth: "",
+  gender: "",
+  phoneNumber: "",
+  email: "",
+  maritalStatus: "",
+
+  fatherName: "",
+  fatherDOB: "",
+  motherName: "",
+  motherDOB: "",
+  spouseName: "",
+  spouseDOB: "",
+
+  nomineeName: "",
+  nomineeRelationship: "",
+  nomineeDOB: "",
+
+  qualification: "",
+  stream: "",
+  passoutYear: "",
+  aadhaarNumber: "",
+  panNumber: "",
+  bloodGroup: "",
+
+  emergencyName: "",
+  emergencyRelationship: "",
+  emergencyPhone: "",
+
+  permanentStreet: "",
+  permanentVillage: "",
+  permanentPost: "",
+  permanentTalukCity: "",
+  permanentDistrict: "",
+  permanentState: "",
+  permanentPinCode: "",
+
+  presentStreet: "",
+  presentVillage: "",
+  presentPost: "",
+  presentTalukCity: "",
+  presentDistrict: "",
+  presentState: "",
+  presentPinCode: "",
+
+  sameAsPermanent: false,
+
+  pickupPoint: "",
+  cabDistance: "",
+};
+
 const SUBMISSION_ID_STORAGE_KEY = "applicantPortalSubmissionId";
 
 function fileToBase64(file) {
@@ -60,51 +114,7 @@ function fileToBase64(file) {
 function App() {
   const [currentStep, setCurrentStep] = useState(0);
 
-  const [formData, setFormData] = useState({
-    recruiterName: "",
-    interviewDate: "",
-    fullName: "",
-    dateOfBirth: "",
-    gender: "",
-    phoneNumber: "",
-    email: "",
-    maritalStatus: "",
-
-    // Family details
-    fatherName: "",
-    fatherDOB: "",
-    motherName: "",
-    motherDOB: "",
-    spouseName: "",
-    spouseDOB: "",
-
-    // Nominee details
-    nomineeName: "",
-    nomineeRelationship: "",
-    nomineeDOB: "",
-
-    // Education and ID details
-    qualification: "",
-    stream: "",
-    passoutYear: "",
-    aadhaarNumber: "",
-    panNumber: "",
-    bloodGroup: "",
-
-    // Emergency Contact Details
-    emergencyName: "",
-    emergencyRelationship: "",
-    emergencyPhone: "",
-
-    // Address Details
-    permanentAddress: "",
-    presentAddress: "",
-    sameAsPermanent: false,
-
-    // CAB Transportation Details
-    pickupPoint: "",
-    cabDistance: "",
-  });
+  const [formData, setFormData] = useState(initialFormData);
   const [files, setFiles] = useState({});
 
   const [recruiters, setRecruiters] = useState([]);
@@ -114,6 +124,17 @@ function App() {
   const [turnstileToken, setTurnstileToken] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [turnstileKey, setTurnstileKey] = useState(0);
+  const [notification, setNotification] = useState(null);
+
+  const showNotification = (message, type = "error") => {
+    setNotification({ message, type, id: Date.now() });
+  };
+
+  useEffect(() => {
+    if (!notification) return undefined;
+    const timeoutId = window.setTimeout(() => setNotification(null), 6000);
+    return () => window.clearTimeout(timeoutId);
+  }, [notification]);
 
   const handleTurnstileVerify = React.useCallback((token) => {
     setTurnstileToken(token);
@@ -156,7 +177,6 @@ function App() {
     return () => unsubscribe();
   }, []);
 
-
   const handleChange = (event) => {
     const { name, type, checked } = event.target;
     let value = type === "checkbox" ? checked : event.target.value;
@@ -184,28 +204,6 @@ function App() {
         };
       }
 
-      // Copy permanent address when checkbox is selected
-      if (name === "sameAsPermanent") {
-        return {
-          ...previous,
-          sameAsPermanent: value,
-          presentAddress: value
-            ? previous.permanentAddress
-            : previous.presentAddress,
-        };
-      }
-
-      // Keep present address synchronized while checkbox is selected
-      if (name === "permanentAddress") {
-        return {
-          ...previous,
-          permanentAddress: value,
-          presentAddress: previous.sameAsPermanent
-            ? value
-            : previous.presentAddress,
-        };
-      }
-
       return {
         ...previous,
         [name]: value,
@@ -225,12 +223,13 @@ function App() {
     if (!file) return;
 
     if (!allowedTypes.includes(file.type)) {
-      alert("Invalid file format. Please select an accepted PDF, JPG or PNG file.");
+      showNotification("Invalid file format. Please select an accepted PDF, JPG or PNG file.");
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      alert("Each document must be 5 MB or smaller.");
+      showNotification("Each document must not exceed 5 MB.");
+      event.target.value = "";
       return;
     }
 
@@ -241,7 +240,7 @@ function App() {
     );
 
     if (currentTotal + file.size > MAX_TOTAL_SIZE) {
-      alert("The combined size of all documents must not exceed 15 MB.");
+      showNotification("The combined size of all documents must not exceed 15 MB.");
       return;
     }
 
@@ -262,9 +261,17 @@ function App() {
 
 
   const validateCurrentStep = () => {
+    const required = (value) =>
+      value !== undefined &&
+      value !== null &&
+      String(value).trim() !== "";
+
     if (currentStep === 0) {
-      if (!formData.recruiterName || !formData.interviewDate) {
-        alert("Please complete all required interview details.");
+      if (
+        !required(formData.recruiterName) ||
+        !required(formData.interviewDate)
+      ) {
+        showNotification("Please complete recruiter and interview details.");
         return false;
       }
     }
@@ -280,108 +287,77 @@ function App() {
       } = formData;
 
       if (
-        !fullName.trim() ||
-        !dateOfBirth ||
-        !gender ||
-        !phoneNumber.trim() ||
-        !email.trim() ||
-        !maritalStatus
+        !required(fullName) ||
+        !required(dateOfBirth) ||
+        !required(gender) ||
+        !required(phoneNumber) ||
+        !required(email) ||
+        !required(maritalStatus)
       ) {
-        alert("Please complete all required personal details.");
+        showNotification("Please complete all required personal details.");
         return false;
       }
 
-      const phoneRegex = /^(?:\+91[- ]?)?[6-9]\d{9}$/;
-
-      if (!phoneRegex.test(phoneNumber.trim())) {
-        alert("Please enter a valid Indian mobile number.");
+      if (!/^(?:\+91[- ]?)?[6-9]\d{9}$/.test(phoneNumber.trim())) {
+        showNotification("Please enter a valid Indian mobile number.");
         return false;
       }
 
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (!emailRegex.test(email.trim())) {
-        alert("Please enter a valid email address.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        showNotification("Please enter a valid email address.");
         return false;
       }
 
-      const today = new Date().toISOString().split("T")[0];
-
-      if (dateOfBirth > today) {
-        alert("Date of birth cannot be in the future.");
+      if (dateOfBirth > new Date().toISOString().split("T")[0]) {
+        showNotification("Date of birth cannot be in the future.");
         return false;
       }
     }
+
     if (currentStep === 2) {
-      const {
-        fatherName,
-        fatherDOB,
-        motherName,
-        motherDOB,
-        spouseName,
-        spouseDOB,
-        nomineeName,
-        nomineeRelationship,
-        nomineeDOB,
-        maritalStatus,
-      } = formData;
+      const { fatherName, motherName } = formData;
 
-      if (
-        !fatherName.trim() ||
-        !fatherDOB ||
-        !motherName.trim() ||
-        !motherDOB ||
-        !nomineeName.trim() ||
-        !nomineeRelationship ||
-        !nomineeDOB
-      ) {
-        alert("Please complete all required family and nominee details.");
+      if (!required(fatherName) || !required(motherName)) {
+        showNotification("Please enter your father's and mother's names.");
         return false;
       }
 
       if (
-        maritalStatus === "Married" &&
-        (!spouseName.trim() || !spouseDOB)
+        formData.maritalStatus === "Married" &&
+        (!required(formData.spouseName) || !required(formData.spouseDOB))
       ) {
-        alert("Please complete your spouse details.");
+        showNotification("Please complete your spouse name and date of birth.");
         return false;
       }
+
+      // Other family and nominee details are optional.
     }
+
     if (currentStep === 3) {
       const {
         qualification,
-        stream,
         passoutYear,
         aadhaarNumber,
         panNumber,
-        bloodGroup,
       } = formData;
 
       if (
-        !qualification ||
-        !stream.trim() ||
-        !passoutYear ||
-        !aadhaarNumber.trim() ||
-        !panNumber.trim() ||
-        !bloodGroup
+        !required(qualification) ||
+        !required(passoutYear) ||
+        !required(aadhaarNumber) ||
+        !required(panNumber)
       ) {
-        alert("Please complete all required Education & ID details.");
+        showNotification("Please complete the required Education & ID details.");
         return false;
       }
 
-      // Aadhaar: 12 digits, first digit cannot be zero
-      const aadhaarRegex = /^[2-9]\d{11}$/;
-
-      if (!aadhaarRegex.test(aadhaarNumber.trim())) {
-        alert("Please enter a valid 12-digit Aadhaar number.");
+      if (!/^[2-9]\d{11}$/.test(aadhaarNumber.trim())) {
+        showNotification("Please enter a valid 12-digit Aadhaar number.");
         return false;
       }
 
-      // Standard Indian PAN format
-      const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
-
-      if (!panRegex.test(panNumber.trim().toUpperCase())) {
-        alert("Please enter a valid PAN number (e.g. ABCDE1234F).");
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(panNumber.trim().toUpperCase())) {
+        showNotification("Please enter a valid PAN number.");
         return false;
       }
 
@@ -392,10 +368,11 @@ function App() {
         year < 1967 ||
         year > new Date().getFullYear()
       ) {
-        alert("Please select a valid passout year.");
+        showNotification("Please select a valid passout year.");
         return false;
       }
     }
+
     if (currentStep === 4) {
       const {
         emergencyName,
@@ -404,87 +381,113 @@ function App() {
       } = formData;
 
       if (
-        !emergencyName.trim() ||
-        !emergencyRelationship ||
-        !emergencyPhone.trim()
+        !required(emergencyName) ||
+        !required(emergencyRelationship) ||
+        !required(emergencyPhone)
       ) {
-        alert("Please complete all required emergency contact details.");
+        showNotification("Please complete emergency contact details.");
         return false;
       }
 
-      const phoneRegex = /^[6-9]\d{9}$/;
-
-      if (!phoneRegex.test(emergencyPhone.trim())) {
-        alert("Please enter a valid 10-digit Indian mobile number.");
+      if (!/^[6-9]\d{9}$/.test(emergencyPhone.trim())) {
+        showNotification("Please enter a valid 10-digit Indian mobile number.");
         return false;
       }
     }
+
     if (currentStep === 5) {
-      const {
-        permanentAddress,
-        presentAddress,
-      } = formData;
+      const permanentFields = [
+        "permanentStreet",
+        "permanentVillage",
+        "permanentPost",
+        "permanentTalukCity",
+        "permanentDistrict",
+        "permanentState",
+        "permanentPinCode",
+      ];
 
-      if (!permanentAddress.trim()) {
-        alert("Please enter your permanent address.");
+      const presentFields = [
+        "presentStreet",
+        "presentVillage",
+        "presentPost",
+        "presentTalukCity",
+        "presentDistrict",
+        "presentState",
+        "presentPinCode",
+      ];
+
+      const missingPermanent = permanentFields.some(
+        (field) => !required(formData[field])
+      );
+
+      const missingPresent =
+        !formData.sameAsPermanent &&
+        presentFields.some((field) => !required(formData[field]));
+
+      if (missingPermanent || missingPresent) {
+        showNotification("Please complete all required address fields.");
         return false;
       }
 
-      if (!presentAddress.trim()) {
-        alert("Please enter your present address.");
+      const pinRegex = /^\d{6}$/;
+
+      if (!pinRegex.test(formData.permanentPinCode.trim())) {
+        showNotification("Please enter a valid permanent address PIN code.");
+        return false;
+      }
+
+      if (
+        !formData.sameAsPermanent &&
+        !pinRegex.test(formData.presentPinCode.trim())
+      ) {
+        showNotification("Please enter a valid present address PIN code.");
         return false;
       }
     }
+
     if (currentStep === 6) {
       const { pickupPoint, cabDistance } = formData;
 
-      if (!pickupPoint.trim() || !cabDistance) {
-        alert("Please complete all required CAB transportation details.");
+      if (!required(pickupPoint) || !required(cabDistance)) {
+        showNotification("Please complete CAB transportation details.");
         return false;
       }
 
       const distance = Number(cabDistance);
 
-      if (
-        !Number.isFinite(distance) ||
-        distance < 0.1 ||
-        distance > 500
-      ) {
-        alert("Please enter a valid distance between 0.1 and 500 KM.");
+      if (!Number.isFinite(distance) || distance < 0.1 || distance > 500) {
+        showNotification("Please enter a valid distance between 0.1 and 500 KM.");
         return false;
       }
     }
+
     if (currentStep === 7) {
       const requiredDocuments = [
         "aadhaarCard",
         "panCard",
         "tenthMarksCard",
-        "twelfthMarksCard",
-        "degreeDiplomaCertificate",
         "passportPhoto",
         "bankProof",
-        "graduationMarksheets",
         "policeVerification",
       ];
-
       const missingDocuments = requiredDocuments.filter(
         (documentId) => !files[documentId]
       );
 
       if (missingDocuments.length > 0) {
-        alert(
-          `Please upload all nine required documents. ${missingDocuments.length} document(s) are still missing.`
+        showNotification(
+          `Please upload all 6 mandatory documents. ${missingDocuments.length} document(s) are missing.`
         );
         return false;
       }
 
       const totalSize = Object.values(files).reduce(
-        (total, file) => total + file.size,
+        (total, file) => total + (file?.size || 0),
         0
       );
 
       if (totalSize > 15 * 1024 * 1024) {
-        alert("The combined document size must not exceed 15 MB.");
+        showNotification("The combined document size must not exceed 15 MB.");
         return false;
       }
     }
@@ -516,14 +519,14 @@ function App() {
     if (!validateCurrentStep()) return;
 
     if (!turnstileToken) {
-      alert("Please complete the security verification.");
+      showNotification("Please complete the security verification.");
       return;
     }
 
     const workerUrl = import.meta.env.VITE_WORKER_API_URL;
 
     if (!workerUrl) {
-      alert("Upload service is not configured.");
+      showNotification("Upload service is not configured.");
       return;
     }
 
@@ -587,8 +590,9 @@ function App() {
         );
       }
 
-      alert(
-        `Registration submitted successfully!\nReference: ${result.submissionId}`
+      showNotification(
+        `Your registration has been submitted successfully. Reference: ${result.submissionId}`,
+        "success"
       );
 
       sessionStorage.removeItem(SUBMISSION_ID_STORAGE_KEY);
@@ -596,18 +600,14 @@ function App() {
 
       setFiles({});
 
-      setFormData((previous) => ({
-        ...previous,
-        aadhaarNumber: "",
-        panNumber: "",
-      }));
+      setFormData(initialFormData);
 
       setCurrentStep(0);
       window.scrollTo({ top: 0, behavior: "smooth" });
 
     } catch (error) {
       console.error("Registration submission failed:", error.message);
-      alert(error.message || "Unable to submit. Please try again.");
+      showNotification(error.message || "Unable to submit. Please try again.");
 
     } finally {
       setSubmitting(false);
@@ -651,7 +651,7 @@ function App() {
         return <EmergencyContact {...sectionProps} />;
 
       case 5:
-        return <AddressDetails {...sectionProps} />;
+        return <AddressDetails {...sectionProps} setFormData={setFormData} />
 
       case 6:
         return <CabTransportation {...sectionProps} />;
@@ -672,6 +672,65 @@ function App() {
 
   return (
     <div className="app-container">
+      {notification && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            top: "20px",
+            right: "20px",
+            zIndex: 9999,
+            width: "min(390px, calc(100vw - 32px))",
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "12px",
+            padding: "14px 14px 14px 16px",
+            borderRadius: "10px",
+            background: "#ffffff",
+            color: "#172033",
+            borderLeft: `4px solid ${notification.type === "success" ? "#16a34a" : "#dc2626"}`,
+            boxShadow: "0 8px 28px rgba(15, 23, 42, 0.18)",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              flex: "0 0 auto",
+              width: "22px",
+              height: "22px",
+              display: "grid",
+              placeItems: "center",
+              borderRadius: "50%",
+              background: notification.type === "success" ? "#dcfce7" : "#fee2e2",
+              color: notification.type === "success" ? "#15803d" : "#b91c1c",
+              fontWeight: 700,
+            }}
+          >
+            {notification.type === "success" ? "✓" : "!"}
+          </span>
+          <p style={{ flex: 1, margin: "1px 0 0", lineHeight: 1.5, fontSize: "14px" }}>
+            {notification.message}
+          </p>
+          <button
+            type="button"
+            aria-label="Close notification"
+            onClick={() => setNotification(null)}
+            style={{
+              flex: "0 0 auto",
+              border: 0,
+              background: "transparent",
+              color: "#64748b",
+              fontSize: "22px",
+              lineHeight: 1,
+              padding: "0 2px",
+              cursor: "pointer",
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
       <Header />
 
       <main className="main-content">

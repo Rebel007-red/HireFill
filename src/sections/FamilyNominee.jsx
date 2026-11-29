@@ -24,7 +24,7 @@ export default function FamilyNominee({ formData, handleChange }) {
 
       <div className="field-group">
         <label htmlFor="fatherDOB">
-          Father's Date of Birth <span>*</span>
+          Father's Date of Birth
         </label>
         <input
           id="fatherDOB"
@@ -55,7 +55,7 @@ export default function FamilyNominee({ formData, handleChange }) {
 
       <div className="field-group">
         <label htmlFor="motherDOB">
-          Mother's Date of Birth <span>*</span>
+          Mother's Date of Birth
         </label>
         <input
           id="motherDOB"
@@ -88,7 +88,7 @@ export default function FamilyNominee({ formData, handleChange }) {
 
           <div className="field-group">
             <label htmlFor="spouseDOB">
-              Spouse's Date of Birth <span>*</span>
+              Spouse's Date of Birth
             </label>
             <input
               id="spouseDOB"
@@ -106,7 +106,7 @@ export default function FamilyNominee({ formData, handleChange }) {
       {/* Nominee Details */}
       <div className="field-group">
         <label htmlFor="nomineeName">
-          Nominee's Name (As per Aadhaar) <span>*</span>
+          Nominee's Name (As per Aadhaar)
         </label>
         <input
           id="nomineeName"
@@ -121,7 +121,7 @@ export default function FamilyNominee({ formData, handleChange }) {
 
       <div className="field-group">
         <label htmlFor="nomineeRelationship">
-          Relationship with Nominee <span>*</span>
+          Relationship with Nominee
         </label>
         <select
           id="nomineeRelationship"
@@ -144,7 +144,7 @@ export default function FamilyNominee({ formData, handleChange }) {
 
       <div className="field-group">
         <label htmlFor="nomineeDOB">
-          Nominee's Date of Birth <span>*</span>
+          Nominee's Date of Birth
         </label>
         <input
           id="nomineeDOB"

@@ -9,6 +9,7 @@ const DOCUMENTS = [
     id: "aadhaarCard",
     title: "Aadhaar Card",
     description: "Upload a clear copy of your Aadhaar Card",
+    required: true,
     accept: ".pdf,.jpg,.jpeg,.png",
     types: ["application/pdf", "image/jpeg", "image/png"],
   },
@@ -16,6 +17,7 @@ const DOCUMENTS = [
     id: "panCard",
     title: "PAN Card",
     description: "Upload a clear copy of your PAN Card",
+    required: true,
     accept: ".pdf,.jpg,.jpeg,.png",
     types: ["application/pdf", "image/jpeg", "image/png"],
   },
@@ -23,6 +25,7 @@ const DOCUMENTS = [
     id: "tenthMarksCard",
     title: "10th Marks Card",
     description: "Upload your 10th standard marks card",
+    required: true,
     accept: ".pdf,.jpg,.jpeg,.png",
     types: ["application/pdf", "image/jpeg", "image/png"],
   },
@@ -30,6 +33,7 @@ const DOCUMENTS = [
     id: "twelfthMarksCard",
     title: "12th Marks Card",
     description: "Upload your 12th standard marks card",
+    required: false,
     accept: ".pdf,.jpg,.jpeg,.png",
     types: ["application/pdf", "image/jpeg", "image/png"],
   },
@@ -37,6 +41,7 @@ const DOCUMENTS = [
     id: "degreeDiplomaCertificate",
     title: "Degree / Diploma Certificate",
     description: "Upload your degree or diploma certificate",
+    required: false,
     accept: ".pdf,.jpg,.jpeg,.png",
     types: ["application/pdf", "image/jpeg", "image/png"],
   },
@@ -44,6 +49,7 @@ const DOCUMENTS = [
     id: "passportPhoto",
     title: "Passport Size Photo",
     description: "Upload a recent passport-size photograph",
+    required: true,
     accept: ".jpg,.jpeg,.png",
     types: ["image/jpeg", "image/png"],
   },
@@ -51,6 +57,7 @@ const DOCUMENTS = [
     id: "bankProof",
     title: "Bank Passbook",
     description: "Upload the first page of your passbook or a cancelled cheque",
+    required: true,
     accept: ".pdf,.jpg,.jpeg,.png",
     types: ["application/pdf", "image/jpeg", "image/png"],
   },
@@ -58,6 +65,7 @@ const DOCUMENTS = [
     id: "graduationMarksheets",
     title: "Graduation Marksheets",
     description: "Upload your graduation marksheets",
+    required: false,
     accept: ".pdf,.jpg,.jpeg,.png",
     types: ["application/pdf", "image/jpeg", "image/png"],
   },
@@ -65,6 +73,7 @@ const DOCUMENTS = [
     id: "policeVerification",
     title: "Police Verification",
     description: "Upload your Police Verification",
+    required: true,
     accept: ".pdf,.jpg,.jpeg,.png",
     types: ["application/pdf", "image/jpeg", "image/png"],
   },
@@ -81,7 +90,7 @@ export default function DocumentUploads({
     const nextPreviews = {};
 
     Object.entries(files).forEach(([id, file]) => {
-      if (file && file.type.startsWith("image/")) {
+      if (file && file.type?.startsWith("image/")) {
         nextPreviews[id] = URL.createObjectURL(file);
       }
     });
@@ -102,23 +111,41 @@ export default function DocumentUploads({
 
   const uploadedCount = DOCUMENTS.filter((doc) => files[doc.id]).length;
 
+  const mandatoryCount = DOCUMENTS.filter(
+    (doc) => doc.required
+  ).length;
+
+  const uploadedMandatoryCount = DOCUMENTS.filter(
+    (doc) => doc.required && files[doc.id]
+  ).length;
+
   return (
     <div className="documents-section">
       <div className="documents-intro">
         <p>
-          Please upload all eight required documents. Accepted formats are
-          PDF, JPG, JPEG and PNG. The passport photo must be an image.
+          Six documents are mandatory. The remaining three are optional.
+          Accepted formats are PDF, JPG, JPEG and PNG.
+          Passport photo must be an image.
         </p>
+
         <div className="documents-summary">
           <span>
-            {uploadedCount} of {DOCUMENTS.length} documents selected
+            {uploadedMandatoryCount} of {mandatoryCount} mandatory uploaded
           </span>
-          <span>{(totalSize / (1024 * 1024)).toFixed(2)} MB of 15 MB</span>
+          <span>
+            {uploadedCount} of {DOCUMENTS.length} total selected
+          </span>
+          <span>
+            {(totalSize / (1024 * 1024)).toFixed(2)} MB of 15 MB
+          </span>
         </div>
+
         <div className="documents-progress-track">
           <div
             className="documents-progress-fill"
-            style={{ width: `${(uploadedCount / DOCUMENTS.length) * 100}%` }}
+            style={{
+              width: `${(uploadedMandatoryCount / mandatoryCount) * 100}%`,
+            }}
           />
         </div>
       </div>
@@ -131,8 +158,17 @@ export default function DocumentUploads({
             <div className="document-card" key={doc.id}>
               <div className="document-card-heading">
                 <span className="document-number">{index + 1}</span>
+
                 <div>
-                  <h3>{doc.title} <span>*</span></h3>
+                  <h3>
+                    {doc.title}{" "}
+                    {doc.required ? (
+                      <span>*</span>
+                    ) : (
+                      <small className="field-hint">Optional</small>
+                    )}
+                  </h3>
+
                   <p>{doc.description}</p>
                 </div>
               </div>
@@ -141,7 +177,12 @@ export default function DocumentUploads({
                 <label className="document-upload-area">
                   <span className="document-upload-icon">＋</span>
                   <strong>Choose file</strong>
-                  <span>PDF, JPG or PNG</span>
+                  <span>
+                    {doc.accept.includes(".pdf")
+                      ? "PDF, JPG or PNG"
+                      : "JPG or PNG"}
+                  </span>
+
                   <input
                     type="file"
                     accept={doc.accept}
@@ -152,7 +193,7 @@ export default function DocumentUploads({
                 </label>
               ) : (
                 <div className="document-file-preview">
-                  {file.type.startsWith("image/") && previews[doc.id] ? (
+                  {file.type?.startsWith("image/") && previews[doc.id] ? (
                     <img
                       className="document-image-preview"
                       src={previews[doc.id]}
@@ -166,7 +207,9 @@ export default function DocumentUploads({
 
                   <div className="document-file-details">
                     <strong title={file.name}>{file.name}</strong>
-                    <span>{(file.size / (1024 * 1024)).toFixed(2)} MB</span>
+                    <span>
+                      {(file.size / (1024 * 1024)).toFixed(2)} MB
+                    </span>
                     <span className="document-selected-label">
                       File selected
                     </span>
@@ -183,6 +226,7 @@ export default function DocumentUploads({
                         }
                       />
                     </label>
+
                     <button
                       type="button"
                       className="document-remove-btn"
@@ -199,7 +243,9 @@ export default function DocumentUploads({
       </div>
 
       <p className="documents-size-note">
-        Maximum 5 MB per file and 15 MB total. All eight documents are required.
+        Maximum 5 MB per file and 15 MB total.
+        Six mandatory documents must be uploaded.
+        Optional documents can be submitted later.
       </p>
     </div>
   );

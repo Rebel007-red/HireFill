@@ -52,7 +52,7 @@ export default function EducationID({ formData, handleChange }) {
       {/* Stream */}
       <div className="field-group">
         <label htmlFor="stream">
-          Stream / Specialization <span>*</span>
+          Stream / Specialization
         </label>
 
         <input
@@ -134,7 +134,7 @@ export default function EducationID({ formData, handleChange }) {
       {/* Blood Group */}
       <div className="field-group">
         <label htmlFor="bloodGroup">
-          Blood Group <span>*</span>
+          Blood Group
         </label>
 
         <select
