@@ -740,7 +740,7 @@ function App() {
           <p>All rights reserved.</p>
         </footer>
       </main>
-      <FirebaseConnectionTest/>
+      {/* <FirebaseConnectionTest/> */}
     </div>
   );
 }
